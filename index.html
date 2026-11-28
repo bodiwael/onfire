@@ -1,0 +1,269 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PicoMic Cloud</title>
+<style>
+:root{--bg:#070b16;--bg2:#0d1428;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.09);--tx:#e8ecf6;--mu:#8b95b0;--ac:#6ee7c8;--ac2:#7c9cff;--sh:0 10px 30px rgba(0,0,0,.35)}
+[data-theme=light]{--bg:#eef2fb;--bg2:#fff;--card:rgba(255,255,255,.85);--bd:rgba(20,30,60,.1);--tx:#1a2238;--mu:#5d6885;--ac:#0f9d80;--ac2:#3f5fe0;--sh:0 8px 24px rgba(40,60,120,.12)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);
+ background:radial-gradient(1200px 600px at 10% -10%,rgba(124,156,255,.18),transparent),radial-gradient(900px 500px at 100% 0,rgba(110,231,200,.14),transparent),var(--bg);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:14px 22px;position:sticky;top:0;z-index:5;
+ backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:1px solid var(--bd)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:18px;box-shadow:var(--sh)}
+h1{font-size:1.05rem;margin:0}h1 small{display:block;color:var(--mu);font-weight:400;font-size:.75rem}
+.pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{padding:5px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--card);font-size:.78rem;white-space:nowrap}
+.pill.ok{color:var(--ac)}.pill.bad{color:#ff6b6b}.pill.sim{color:#fbbf24;border-color:#fbbf2466}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:8px 13px;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);border-color:var(--ac2)}button:active{transform:none}
+button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#06101c;border-color:transparent;font-weight:600}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;padding:18px 22px;max-width:1300px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:var(--sh);backdrop-filter:blur(8px);min-width:0}
+.card h2{margin:0 0 10px;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);font-weight:600;display:flex;justify-content:space-between}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:980px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+.gauge{text-align:center;position:relative}
+.gauge svg{width:100%;max-width:330px}
+.gwrap{position:relative;max-width:330px;margin:0 auto}
+.gval{position:absolute;left:0;right:0;top:46%}
+.gval b{font-size:2.7rem;font-variant-numeric:tabular-nums}.gval span{color:var(--mu);font-size:.85rem}
+.det{margin-top:6px;font-size:1.25rem;font-weight:700;display:flex;gap:10px;justify-content:center;align-items:center;padding:8px;border-radius:12px;transition:.25s}
+.det.alert{animation:fl .7s 3;background:rgba(239,68,68,.2)}
+@keyframes fl{50%{background:rgba(239,68,68,.45)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:rgba(127,140,180,.08);border:1px solid var(--bd);border-radius:13px;padding:10px 12px}
+.tile small{color:var(--mu);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+.tile b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}.tile i{font-style:normal;color:var(--mu);font-size:.75rem}
+.bands{margin-top:12px;display:grid;gap:6px}
+.band{display:grid;grid-template-columns:70px 1fr 56px;gap:8px;align-items:center;font-size:.78rem;color:var(--mu)}
+.track{height:8px;border-radius:9px;background:rgba(127,140,180,.18);overflow:hidden}.track>div{height:100%;width:0;border-radius:9px;transition:width .12s}
+canvas{width:100%;display:block;border-radius:12px;background:rgba(0,0,0,.22)}
+[data-theme=light] canvas{background:rgba(20,30,60,.05)}
+.prob{display:grid;grid-template-columns:110px 1fr 48px;gap:8px;align-items:center;margin:7px 0;font-size:.85rem}
+.prob .track{height:12px}
+.prob.top b{color:var(--tx)}.prob span{color:var(--mu)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl .sp{flex:1}
+input[type=range]{accent-color:var(--ac);width:170px}
+.log{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto}
+.log li{display:flex;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--bd);font-size:.88rem}
+.log li:last-child{border:0}.log .t{margin-left:auto;color:var(--mu);font-size:.78rem}
+.dot{width:10px;height:10px;border-radius:50%}
+.sys{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;font-size:.85rem}.sys div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--bd);padding:4px 0}.sys span{color:var(--mu)}
+#toast{position:fixed;right:18px;bottom:18px;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:var(--sh);transform:translateY(90px);opacity:0;transition:.35s;z-index:9}
+#toast.show{transform:none;opacity:1}
+.nomodel{color:var(--mu);font-size:.85rem;padding:10px;border:1px dashed var(--bd);border-radius:12px}
+
+.pill.warn{color:#fbbf24;border-color:#fbbf2466}
+#banner{display:none;margin:14px 22px 0;max-width:1256px;padding:10px 14px;border-radius:12px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);color:#fca5a5;font-size:.9rem}
+#setup{max-width:760px;margin:60px auto;padding:0 22px}
+#setup code{background:rgba(127,140,180,.2);padding:2px 6px;border-radius:6px}
+.cloud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 22px}
+@media(max-width:980px){.cloud{grid-template-columns:1fr 1fr}}
+.cloud div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--bd);padding:4px 0;font-size:.85rem}.cloud span{color:var(--mu)}
+.log li .t{white-space:nowrap}
+a.lnk{color:var(--ac2)}
+</style></head><body>
+<header>
+ <div class="brand"><div class="logo">🎙️</div><h1>PicoMic Cloud<small>Pico 2 W &middot; Firebase live sound monitor</small></h1></div>
+ <div class="pills"><span class="pill" id="pCloud">● connecting</span><span class="pill" id="pDev">device —</span><span class="pill" id="pStr">—</span><span class="pill" id="pMode">—</span>
+ <button id="bTheme" title="Theme">🌗</button></div>
+</header>
+<div id="banner"></div>
+<div id="setup" style="display:none"><div class="card"><h2>Setup needed</h2>
+ <p>Open this file in a text editor and paste your Firebase values into the <code>CONFIG</code> block at the top of the script:</p>
+ <p><code>databaseURL</code> (Realtime Database URL) and <code>apiKey</code> / <code>projectId</code> from Project settings &rarr; General &rarr; Your apps &rarr; Web app.</p>
+ <p style="color:var(--mu)">Then reload this page.</p></div></div>
+<main id="app">
+ <section class="card c4 gauge">
+  <h2>Sound level <span id="fps">—</span></h2>
+  <div class="gwrap"><svg viewBox="0 0 240 140"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".6" stop-color="#fbbf24"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>
+   <path d="M20 120A100 100 0 0 1 220 120" fill="none" stroke="rgba(127,140,180,.2)" stroke-width="16" stroke-linecap="round" pathLength="100"/>
+   <path id="gArc" d="M20 120A100 100 0 0 1 220 120" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .25s"/>
+   <text x="20" y="138" fill="#8b95b0" font-size="9" text-anchor="middle">-90</text><text x="220" y="138" fill="#8b95b0" font-size="9" text-anchor="middle">0</text></svg>
+  <div class="gval"><b id="db">--</b> <span>dBFS</span></div></div>
+  <div class="det" id="det"><span id="ledDot" title="RGB LED on the device" style="width:14px;height:14px;border-radius:50%;background:#222;box-shadow:0 0 0 1px var(--bd)"></span><span id="dIc">🌙</span><span id="dNm">background</span><small id="dPc" style="color:var(--mu);font-weight:400"></small></div>
+ </section>
+ <section class="card c8">
+  <h2>Measurements</h2>
+  <div class="tiles">
+   <div class="tile"><small>Peak</small><b id="vPk">--</b><i>dBFS</i></div>
+   <div class="tile"><small>RMS</small><b id="vRms">--</b><i>amplitude (0-1)</i></div>
+   <div class="tile"><small>Crest factor</small><b id="vCr">--</b><i>dB (peak/rms)</i></div>
+   <div class="tile"><small>Dominant freq</small><b id="vDom">--</b><i>Hz</i></div>
+   <div class="tile"><small>Spectral centroid</small><b id="vCen">--</b><i>Hz (brightness)</i></div>
+   <div class="tile"><small>Zero crossings</small><b id="vZcr">--</b><i>per second</i></div>
+   <div class="tile"><small>Noise floor</small><b id="vFl">--</b><i>dBFS (adaptive)</i></div>
+   <div class="tile"><small>Signal / floor</small><b id="vSnr">--</b><i>dB above floor</i></div>
+   <div class="tile"><small>Tonality</small><b id="vTon">--</b><i>0 noise &middot; 1 pure tone</i></div>
+   <div class="tile"><small>Active time</small><b id="vAct">--</b><i>% of last 0.6 s</i></div>
+   <div class="tile"><small>Pitch reversals</small><b id="vRev">--</b><i>vibrato (scream cue)</i></div>
+   <div class="tile"><small>Vibration motor</small><b id="vMot" style="font-size:1.05rem;padding-top:5px">--</b><i>GP0</i></div>
+  </div>
+  <div class="bands">
+   <div class="band"><span>Low &lt;500</span><div class="track"><div id="b0" style="background:#60a5fa"></div></div><span id="t0">--</span></div>
+   <div class="band"><span>Mid 0.5-2k</span><div class="track"><div id="b1" style="background:#34d399"></div></div><span id="t1">--</span></div>
+   <div class="band"><span>High &gt;2k</span><div class="track"><div id="b2" style="background:#f472b6"></div></div><span id="t2">--</span></div>
+  </div>
+ </section>
+ <section class="card c6"><h2>Waveform <span id="wg">—</span></h2><canvas id="cw" style="height:170px"></canvas></section>
+ <section class="card c6"><h2>Spectrum 0-8 kHz</h2><canvas id="cs" style="height:170px"></canvas></section>
+ <section class="card c7"><h2>Spectrogram (time &rarr;)</h2><canvas id="sg" style="height:170px"></canvas></section>
+ <section class="card c5"><h2>Classifier <span id="simTag"></span></h2><div id="probs"></div></section>
+ <section class="card c8"><h2>Level history (live) <span id="thrTxt"></span></h2><canvas id="ch" style="height:150px"></canvas>
+  <div class="ctl" style="margin-top:10px"><label style="color:var(--mu);font-size:.85rem">Alert threshold</label><input id="thr" type="range" min="-80" max="-10" value="-30"><span id="thrV">-30 dB</span></div>
+ </section>
+ <section class="card c4"><h2>Remote control</h2>
+  <div class="ctl"><button id="bPause">⏸ Pause view</button><button id="bBeep">🔔 Beep: off</button></div>
+  <div class="ctl" style="margin-top:12px"><label style="color:var(--mu);font-size:.8rem">Sensitivity</label><input id="sens" type="range" min="4" max="30" value="12" style="width:120px"><span id="sensV" style="font-size:.8rem">12 dB</span></div>
+  <div class="ctl" style="margin-top:12px"><button id="bMot">📳 Test motor</button><button id="bLed" class="on">💡 LED: on</button></div>
+  <div class="ctl" style="margin-top:12px"><button id="bCsv">⬇ Download CSV</button><button id="bClr">🗑 Clear list</button></div>
+  <div style="color:var(--mu);font-size:.75rem;margin-top:10px">Commands go through Firebase and reach the Pico within ~2 s.</div>
+ </section>
+ <section class="card c7"><h2>Last hours (1-minute) <span id="hN"></span></h2><canvas id="cl" style="height:170px"></canvas></section>
+ <section class="card c5"><h2>Detected events <span id="evN"></span></h2><ul class="log" id="log"><li style="color:var(--mu)">no events yet</li></ul></section>
+ <section class="card c12"><h2>Device &amp; cloud link</h2><div class="cloud" id="sys"></div></section>
+</main>
+<div id="toast"></div>
+<script type="module">
+// ================================================================== CONFIG  (paste your Firebase values)
+const CONFIG = {
+  apiKey:      "AIzaSyDZk0mim0xM_ZDJx7CpMFiZdTq-DTNjb-8",
+  authDomain:  "pico-83391.firebaseapp.com",
+  databaseURL: "https://pico-83391-default-rtdb.firebaseio.com",
+  projectId:   "pico-83391",
+  appId:       "1:688153998099:web:ed4ead018487da79ffa0e6"
+};
+const DEVICE = new URLSearchParams(location.search).get('dev') || 'pico1';
+// =====================================================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, onValue, onChildAdded, query, limitToLast, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const NAMES=['background','siren','alarm','glass_break','scream','speech'];
+const ICON=['🌙','🚨','🔔','🪟','😱','🗣️'];
+const COL=['#64748b','#ef4444','#f59e0b','#38bdf8','#f472b6','#34d399'];
+let thr=-30,hist=[],rows=[],beepOn=false,paused=false,caps=new Array(32).fill(0),wGain=200,actx=null,tt;
+let live=null,offset=0,cloudOk=false,evs=[],longHist=[],ledOn=true,lastT=0,rate=0,rateN=0,rateT=performance.now(),latency=0,loadedAt=Date.now(),evTotal=0,evHidden=0,sensTouch=0;
+
+if(!CONFIG.databaseURL||CONFIG.databaseURL.includes('YOUR')){$('#app').style.display='none';$('#setup').style.display='block';throw new Error('Firebase config not set');}
+const app=initializeApp(CONFIG),db=getDatabase(app),R=p=>ref(db,'devices/'+DEVICE+'/'+p);
+
+function fit(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h];}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function grid(x,w,h,lines){x.strokeStyle='rgba(127,140,180,.18)';x.lineWidth=1;x.fillStyle='rgba(127,140,180,.7)';x.font='10px system-ui';
+ for(const[l,y]of lines){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();if(l)x.fillText(l,4,y-3);}}
+function drawWave(a){const[x,w,h]=fit($('#cw'));x.clearRect(0,0,w,h);grid(x,w,h,[['',h/2]]);
+ const m=Math.max(...a.map(Math.abs),60);wGain+=(m-wGain)*.15;$('#wg').textContent='auto-gain ±'+(wGain/1000).toFixed(3);
+ const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,css('--ac2'));g.addColorStop(1,css('--ac'));x.strokeStyle=g;x.lineWidth=2;x.beginPath();
+ a.forEach((v,i)=>{const X=i*w/(a.length-1),Y=h/2-clamp(v/wGain,-1,1)*(h/2-6);i?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();}
+function drawSpec(s){const[x,w,h]=fit($('#cs'));x.clearRect(0,0,w,h);grid(x,w,h,[['-20',h*.25],['-45',h*.5],['-70',h*.75]]);
+ const bw=w/32,g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,css('--ac2'));g.addColorStop(.6,css('--ac'));g.addColorStop(1,'#fbbf24');
+ s.forEach((v,i)=>{const t=clamp((v+90)/90,0,1);caps[i]=Math.max(t,caps[i]-.012);x.fillStyle=g;const bh=t*(h-14);
+  x.beginPath();x.roundRect?x.roundRect(i*bw+2,h-bh,bw-4,bh,3):x.rect(i*bw+2,h-bh,bw-4,bh);x.fill();
+  x.fillStyle='#fff';x.globalAlpha=.8;x.fillRect(i*bw+2,h-caps[i]*(h-14)-3,bw-4,2);x.globalAlpha=1;});
+ x.fillStyle='rgba(127,140,180,.8)';x.font='10px system-ui';['0','2k','4k','6k','8k'].forEach((l,i)=>x.fillText(l,i*w/4+(i?-10:3),h-2));}
+function cmap(t){return`hsl(${250-230*t},90%,${6+54*t}%)`;}
+function drawSg(s){const c=$('#sg'),d=devicePixelRatio||1,W=Math.round(c.clientWidth*d),H=Math.round(c.clientHeight*d);
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H;}const x=c.getContext('2d'),st=Math.max(2,Math.round(3*d)),bh=H/32;
+ x.drawImage(c,-st,0);s.forEach((v,i)=>{x.fillStyle=cmap(clamp((v+90)/80,0,1));x.fillRect(W-st,H-(i+1)*bh,st,bh+1);});}
+function drawHist(){const[x,w,h]=fit($('#ch'));x.clearRect(0,0,w,h);const Y=v=>h-clamp((v+90)/90,0,1)*(h-6)-3;
+ grid(x,w,h,[['-20',Y(-20)],['-50',Y(-50)],['-80',Y(-80)]]);
+ x.strokeStyle='#fbbf24';x.setLineDash([5,4]);x.beginPath();x.moveTo(0,Y(thr));x.lineTo(w,Y(thr));x.stroke();x.setLineDash([]);
+ if(hist.length<2)return;const st=w/299,o=299-hist.length+1;
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(110,231,200,.45)');g.addColorStop(1,'rgba(110,231,200,0)');
+ x.beginPath();hist.forEach((v,i)=>{const X=(o+i)*st;i?x.lineTo(X,Y(v)):x.moveTo(X,Y(v));});
+ x.strokeStyle=css('--ac');x.lineWidth=2;x.stroke();x.lineTo((o+hist.length-1)*st,h);x.lineTo(o*st,h);x.fillStyle=g;x.fill();}
+function beep(){if(!beepOn||!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);
+ g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35);o.start();o.stop(actx.currentTime+.36);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3200);}
+
+function drawLong(){const[x,w,h]=fit($('#cl'));x.clearRect(0,0,w,h);const Y=v=>h-18-clamp((v+90)/90,0,1)*(h-26);
+ grid(x,w,h,[['-20',Y(-20)],['-50',Y(-50)],['-80',Y(-80)]]);
+ if(longHist.length<2){x.fillStyle='rgba(127,140,180,.8)';x.font='12px system-ui';x.fillText('collecting history (1 point per minute)…',12,h/2);return;}
+ const n=longHist.length,st=(w-8)/Math.max(n-1,1);
+ x.strokeStyle='rgba(251,191,36,.9)';x.lineWidth=1.5;x.beginPath();longHist.forEach((p,i)=>{const X=4+i*st,y=Y(p.max);i?x.lineTo(X,y):x.moveTo(X,y);});x.stroke();
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(110,231,200,.4)');g.addColorStop(1,'rgba(110,231,200,0)');
+ x.beginPath();longHist.forEach((p,i)=>{const X=4+i*st,y=Y(p.avg);i?x.lineTo(X,y):x.moveTo(X,y);});x.strokeStyle=css('--ac');x.lineWidth=2;x.stroke();
+ x.lineTo(4+(n-1)*st,h-18);x.lineTo(4,h-18);x.fillStyle=g;x.fill();
+ longHist.forEach((p,i)=>{if(p.lbl>0&&p.lbl<5){x.fillStyle=COL[p.lbl];x.fillRect(4+i*st-1,h-14,3,10);}});
+ x.fillStyle='rgba(127,140,180,.85)';x.font='10px system-ui';
+ const f=t=>new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+ if(longHist[0].t)x.fillText(f(longHist[0].t),4,h-3);if(longHist[n-1].t){const s=f(longHist[n-1].t);x.fillText(s,w-4-x.measureText(s).width,h-3);}
+ x.fillStyle='rgba(251,191,36,.9)';x.fillText('— max',w-120,12);x.fillStyle=css('--ac');x.fillText('— average',w-70,12);}
+
+function render(j){
+ if(paused)return;
+ const top=j.p.indexOf(Math.max(...j.p));
+ $('#db').textContent=j.db.toFixed(1);$('#gArc').setAttribute('stroke-dasharray',clamp((j.db+90)/90*100,0,100)+' 100');
+ $('#vPk').textContent=j.pk.toFixed(1);$('#vRms').textContent=j.rms.toFixed(4);$('#vCr').textContent=j.cr.toFixed(1);
+ $('#vDom').textContent=j.dom?Math.round(j.dom):'—';$('#vCen').textContent=Math.round(j.cent);$('#vZcr').textContent=Math.round(j.zcr);
+ j.b.forEach((v,i)=>{$('#b'+i).style.width=clamp((v+90)/90*100,0,100)+'%';$('#t'+i).textContent=v.toFixed(0)+' dB';});
+ const pr=$('#probs');
+ if(pr.children.length!==6)pr.innerHTML=NAMES.map((n,i)=>`<div class="prob" id="p${i}"><span>${ICON[i]} ${n}</span><div class="track"><div style="background:${COL[i]}"></div></div><b>0%</b></div>`).join('');
+ j.p.forEach((p,i)=>{const r=$('#p'+i);r.firstElementChild.nextElementSibling.firstElementChild.style.width=(p*100)+'%';r.lastElementChild.textContent=Math.round(p*100)+'%';r.classList.toggle('top',i===top);});
+ $('#simTag').textContent=j.cal?'calibrating noise floor…':'rule-based · '+(j.mode==='sim'?'test audio':'live mic');
+ $('#dIc').textContent=ICON[top];$('#dNm').textContent=NAMES[top].replace('_',' ');$('#dPc').textContent=Math.round(j.p[top]*100)+'%';$('#det').style.color=top?COL[top]:'';
+ {const L=j.led,m=Math.max(L[0],L[1],L[2],1),d=$('#ledDot');d.style.background=`rgb(${L[0]*255/m|0},${L[1]*255/m|0},${L[2]*255/m|0})`;d.style.opacity=m>1?.35+.65*m/255:.25;d.style.boxShadow=m>60?`0 0 10px rgb(${L[0]},${L[1]},${L[2]})`:'0 0 0 1px var(--bd)';}
+ $('#vFl').textContent=j.fl.toFixed(1);$('#vSnr').textContent=j.snr.toFixed(1);$('#vTon').textContent=j.ton.toFixed(2);$('#vAct').textContent=Math.round(j.act*100);
+ $('#vRev').textContent=j.rev;$('#vMot').textContent=j.mot?'BUZZING':'idle';$('#vMot').style.color=j.mot?'#f97316':'';
+ if(j.sp&&j.wv){drawWave(j.wv);drawSpec(j.sp);drawSg(j.sp);}
+ hist.push(j.db);if(hist.length>300)hist.shift();drawHist();
+ $('#thrTxt').textContent=j.db>thr?'⚠ above threshold':'';
+ if(Date.now()-sensTouch>4000){$('#sens').value=j.sens;$('#sensV').textContent=j.sens+' dB';}
+ rows.push([new Date(Date.now()+offset).toISOString(),j.db,j.pk,j.rms,j.cr,j.dom,j.cent,j.zcr,j.b.join(' '),NAMES[j.lbl],j.fl,j.snr,j.ton,j.mot].join(','));if(rows.length>6000)rows.shift();
+}
+function badge(id,txt,cls){const e=$(id);e.textContent=txt;e.className='pill '+(cls||'');}
+function ago(ms){const s=Math.round(ms/1000);return s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h';}
+function status(){
+ const age=live?Date.now()+offset-live.t:1e12,on=live&&age<15000;
+ badge('#pCloud',cloudOk?'● Firebase connected':'● Firebase offline',cloudOk?'ok':'bad');
+ badge('#pDev',on?'● device online':(live?'● device offline':'● no data yet'),on?'ok':'bad');
+ const b=$('#banner');
+ if(live&&!on){b.style.display='block';b.textContent='The Pico has not reported for '+ago(age)+'. Check power and the phone hotspot — the values below are the last ones received.';}
+ else if(!live&&cloudOk){b.style.display='block';b.textContent='Waiting for the first data from "'+DEVICE+'"… (is the Pico powered and connected to the hotspot?)';}
+ else b.style.display='none';
+ if(live){badge('#pStr',live.str?'⚡ live stream':'eco mode (5 s)',live.str?'ok':'warn');badge('#pMode',live.mode==='sim'?'SYNTHETIC DATA':'REAL MICROPHONE',live.mode==='sim'?'sim':'ok');}
+ const now=performance.now();if(now-rateT>=4000){rate=rateN/((now-rateT)/1000);rateN=0;rateT=now;$('#fps').textContent=rate.toFixed(1)+' updates/s';}
+ if(live){const up=Math.round(live.up/1000),hms=`${Math.floor(up/3600)}h ${Math.floor(up/60)%60}m ${up%60}s`;
+  $('#sys').innerHTML=[['Device uptime',hms],['CPU',live.cpu+' MHz'],['Chip temp',live.temp.toFixed(1)+' °C'],['Free RAM',(live.heap/1024).toFixed(0)+' kB'],
+   ['Wi-Fi signal',live.rssi+' dBm'],['Pico IP',`<a class="lnk" href="http://${live.ip}" target="_blank" title="Local dashboard (same Wi-Fi only)">${live.ip}</a>`],
+   ['Update age',(age/1000).toFixed(1)+' s'],['Update rate',rate.toFixed(1)+' /s'],['Source',live.mode==='sim'?'synthetic':'INMP441'],
+   ['Events in cloud',evTotal],['Database','/devices/'+DEVICE],['Sensitivity',live.sens+' dB']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');}
+}
+function listEvents(){const v=evs.filter(e=>e.t>evHidden).sort((a,b)=>b.t-a.t).slice(0,30);
+ $('#evN').textContent=evTotal+' total';
+ $('#log').innerHTML=v.length?v.map(e=>`<li><span class="dot" style="background:${COL[e.cls]}"></span><b>${ICON[e.cls]} ${NAMES[e.cls].replace('_',' ')}</b><span>${Math.round(e.conf*100)}%</span><span class="t">${new Date(e.t).toLocaleTimeString()}</span></li>`).join(''):'<li style="color:var(--mu)">no events yet</li>';}
+// ------------------------------------------------------------------ Firebase listeners
+onValue(ref(db,'.info/connected'),s=>{cloudOk=!!s.val();status();});
+onValue(ref(db,'.info/serverTimeOffset'),s=>{offset=s.val()||0;});
+onValue(R('live'),s=>{const j=s.val();if(!j||!j.p)return;
+ const first=!live;live=j;rateN++;latency=Date.now()+offset-j.t;
+ if(first||!j.sp){/* keep last charts when eco mode */}
+ render(j);status();});
+onChildAdded(query(R('events'),limitToLast(40)),s=>{const e=s.val();if(!e||e.cls==null)return;
+ evs.unshift({id:s.key,cls:e.cls,conf:e.conf,t:e.t||Date.now()});evTotal++;listEvents();
+ if(e.t&&e.t>Date.now()+offset-15000&&Date.now()-loadedAt>1500){toast(ICON[e.cls]+' '+NAMES[e.cls].replace('_',' ')+' detected ('+Math.round(e.conf*100)+'%)');beep();
+  const d=$('#det');d.classList.remove('alert');void d.offsetWidth;d.classList.add('alert');}});
+onValue(query(R('history'),limitToLast(180)),s=>{longHist=[];s.forEach(c=>{const v=c.val();if(v&&v.avg!=null)longHist.push(v);});$('#hN').textContent=longHist.length+' min';drawLong();});
+
+// tell the Pico someone is watching, so it streams the waveform/spectrum quickly
+const ping=()=>{if(!document.hidden)update(R('cmd'),{view:serverTimestamp()}).catch(()=>{});};
+ping();setInterval(ping,5000);document.addEventListener('visibilitychange',ping);
+setInterval(status,1000);
+
+// ------------------------------------------------------------------ controls
+const cmd=o=>update(R('cmd'),o).catch(e=>toast('Command failed: '+e.message));
+$('#sens').oninput=e=>{sensTouch=Date.now();$('#sensV').textContent=e.target.value+' dB (lower = more sensitive)';};
+$('#sens').onchange=e=>{sensTouch=Date.now();cmd({sens:+e.target.value});toast('Sensitivity '+e.target.value+' dB sent');};
+$('#bMot').onclick=()=>{cmd({motorTest:Date.now()});toast('Motor test sent');};
+$('#bLed').onclick=e=>{ledOn=!ledOn;e.target.classList.toggle('on',ledOn);e.target.textContent='💡 LED: '+(ledOn?'on':'off');cmd({led:ledOn?1:0});};
+$('#bPause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Resume view':'⏸ Pause view';};
+$('#bBeep').onclick=e=>{beepOn=!beepOn;if(beepOn&&!actx)actx=new(window.AudioContext||window.webkitAudioContext)();e.target.textContent='🔔 Beep: '+(beepOn?'on':'off');e.target.classList.toggle('on',beepOn);if(beepOn)beep();};
+$('#bClr').onclick=()=>{evHidden=Date.now()+offset;listEvents();};
+$('#bCsv').onclick=()=>{const b=new Blob(['time_utc,db,peak_db,rms,crest_db,dom_hz,centroid_hz,zcr,bands_db,class,floor_db,snr_db,tonality,motor\n'+rows.join('\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='picomic_cloud_log.csv';a.click();};
+$('#thr').oninput=e=>{thr=+e.target.value;$('#thrV').textContent=thr+' dB';};
+$('#bTheme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';};
+</script></body></html>
